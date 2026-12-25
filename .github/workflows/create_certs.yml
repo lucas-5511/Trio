@@ -33,8 +33,8 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-           ruby-version: '3.3'
-           bundler-cache: true
+          ruby-version: '3.3'
+          bundler-cache: true
 
       # Patch Fastlane Match to not print tables
       - name: Patch Match Tables
@@ -93,6 +93,7 @@ jobs:
           fi
 
   # Nuke Certs if needed, and if the repository variable ENABLE_NUKE_CERTS is set to 'true', or if FORCE_NUKE_CERTS is set to 'true', which will always force certs to be nuked
+    # Nuke Certs if needed, and if the repository variable ENABLE_NUKE_CERTS is set to 'true', or if FORCE_NUKE_CERTS is set to 'true', which will always force certs to be nuked
   nuke_certs:
       name: Nuke certificates
       needs: [validate, create_certs]
@@ -104,6 +105,12 @@ jobs:
 
         - name: Checkout repository
           uses: actions/checkout@v5
+
+        - name: Set up Ruby
+          uses: ruby/setup-ruby@v1
+          with:
+            ruby-version: '3.3'
+            bundler-cache: true
 
         - name: Install dependencies
           run: bundle install
@@ -129,7 +136,7 @@ jobs:
     name: Explain a missing runner
     needs: [validate, create_certs, nuke_certs]
     if: always() && (contains(needs.*.result, 'abandoned') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'failure'))
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout the explanation action
         uses: actions/checkout@v5
