@@ -118,7 +118,8 @@ jobs:
         - name: Create dummy Xcode environment for Ubuntu
           run: |
             mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-            sudo mkdir -p /Applications/Xcode.app/Contents/Developer
+            sudo mkdir -p /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform
+            echo -e '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">\n<plist version="1.0">\n<dict>\n<key>CFBundleShortVersionString</key>\n<string>16.0</string>\n</dict>\n</plist>' | sudo tee /Applications/Xcode.app/Contents/version.plist > /dev/null
             echo -e '#!/bin/bash\necho "Xcode 16.0\nBuild version 16A242d"' | sudo tee /usr/local/bin/xcodebuild > /dev/null
             echo -e '#!/bin/bash\necho "/Applications/Xcode.app/Contents/Developer"' | sudo tee /usr/local/bin/xcode-select > /dev/null
             sudo chmod +x /usr/local/bin/xcodebuild /usr/local/bin/xcode-select
