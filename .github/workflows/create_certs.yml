@@ -118,9 +118,10 @@ jobs:
         - name: Create dummy Xcode environment for Ubuntu
           run: |
             mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-            sudo mkdir -p /Applications/Xcode.app/Contents/Developer/usr/bin
-            echo -e '#!/bin/bash\necho "Xcode 16.0\nBuild version 16A242d"' | sudo tee /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild > /dev/null
-            sudo chmod +x /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild
+            sudo mkdir -p /Applications/Xcode.app/Contents/Developer
+            echo -e '#!/bin/bash\necho "Xcode 16.0\nBuild version 16A242d"' | sudo tee /usr/local/bin/xcodebuild > /dev/null
+            echo -e '#!/bin/bash\necho "/Applications/Xcode.app/Contents/Developer"' | sudo tee /usr/local/bin/xcode-select > /dev/null
+            sudo chmod +x /usr/local/bin/xcodebuild /usr/local/bin/xcode-select
 
         - name: Run Fastlane nuke_certs
           env:
