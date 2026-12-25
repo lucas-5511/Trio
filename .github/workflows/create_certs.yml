@@ -21,7 +21,7 @@ jobs:
   create_certs:
     name: Certificates
     needs: validate
-    runs-on: ubuntu-26.04
+    runs-on: xcode-27
     outputs:
       new_certificate_needed: ${{ steps.set_output.outputs.new_certificate_needed }}
 
@@ -30,18 +30,12 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v5
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.3'
-          bundler-cache: true
-
       # Patch Fastlane Match to not print tables
       - name: Patch Match Tables
         run: |
-          TABLE_PRINTER_PATH=$(bundle exec ruby -e 'puts Gem::Specification.find_by_name("fastlane").gem_dir')/match/lib/match/table_printer.rb
+          TABLE_PRINTER_PATH=$(ruby -e 'puts Gem::Specification.find_by_name("fastlane").gem_dir')/match/lib/match/table_printer.rb
           if [ -f "$TABLE_PRINTER_PATH" ]; then
-            sed -i "/puts(Terminal::Table.new(params))/d" "$TABLE_PRINTER_PATH"
+            sed -i "" "/puts(Terminal::Table.new(params))/d" "$TABLE_PRINTER_PATH"
           else
             echo "table_printer.rb not found"
             exit 1
@@ -93,11 +87,10 @@ jobs:
           fi
 
   # Nuke Certs if needed, and if the repository variable ENABLE_NUKE_CERTS is set to 'true', or if FORCE_NUKE_CERTS is set to 'true', which will always force certs to be nuked
-    # Nuke Certs if needed, and if the repository variable ENABLE_NUKE_CERTS is set to 'true', or if FORCE_NUKE_CERTS is set to 'true', which will always force certs to be nuked
   nuke_certs:
       name: Nuke certificates
       needs: [validate, create_certs]
-      runs-on: ubuntu-26.04
+      runs-on: xcode-27
       if: ${{ (needs.create_certs.outputs.new_certificate_needed == 'true' && vars.ENABLE_NUKE_CERTS == 'true') || vars.FORCE_NUKE_CERTS == 'true' }}
       steps:
         - name: Output from step id 'check_certs'
@@ -106,38 +99,13 @@ jobs:
         - name: Checkout repository
           uses: actions/checkout@v5
 
-        - name: Set up Ruby
-          uses: ruby/setup-ruby@v1
-          with:
-            ruby-version: '3.3'
-            bundler-cache: true
-
         - name: Install dependencies
           run: bundle install
 
-        - name: Create dummy Xcode environment for Ubuntu
-          run: |
-            mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-            sudo mkdir -p /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform
-            echo -e '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">\n<plist version="1.0">\n<dict>\n<key>CFBundleShortVersionString</key>\n<string>16.0</string>\n</dict>\n</plist>' | sudo tee /Applications/Xcode.app/Contents/version.plist > /dev/null
-            echo -e '#!/bin/bash\necho "Xcode 16.0\nBuild version 16A242d"' | sudo tee /usr/local/bin/xcodebuild > /dev/null
-            echo -e '#!/bin/bash\necho "/Applications/Xcode.app/Contents/Developer"' | sudo tee /usr/local/bin/xcode-select > /dev/null
-            sudo chmod +x /usr/local/bin/xcodebuild /usr/local/bin/xcode-select
-
         - name: Run Fastlane nuke_certs
-          env:
-            DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
           run: |
             set -e # Set error immediately after this step if error occurs
             bundle exec fastlane nuke_certs
-
-        - name: Recreate Distribution certificate after nuking
-          env:
-            DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
-          run: |
-            set -e # Set error immediately after this step if error occurs
-            bundle exec fastlane certs
-
 
         - name: Recreate Distribution certificate after nuking
           run: |
