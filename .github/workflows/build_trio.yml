@@ -230,7 +230,7 @@ jobs:
   build:
     name: Build
     needs: [check_status]
-    runs-on: macos-26
+    runs-on: xcode-27
     permissions:
       contents: write
     outputs:
@@ -248,11 +248,6 @@ jobs:
         (vars.SCHEDULED_BUILD != 'false' && needs.check_status.outputs.IS_SECOND_IN_MONTH == 'true') ||
         (vars.SCHEDULED_SYNC != 'false' && needs.check_status.outputs.NEW_COMMITS == 'true' )
     steps:
-      - name: Chech installed Xcode
-        run: |  
-          Is /Application  | grep Xcode
-          xcodebuild -version
-          
       - name: Select Xcode version
         run: "sudo xcode-select --switch /Applications/Xcode_27.0.app/Contents/Developer"
       
